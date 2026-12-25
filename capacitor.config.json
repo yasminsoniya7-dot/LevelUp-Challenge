@@ -2,7 +2,6 @@
   "appId": "com.noksha.game",
   "appName": "নকশা",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "backgroundColor": "#09101c",
   "android": {
     "backgroundColor": "#09101c",
