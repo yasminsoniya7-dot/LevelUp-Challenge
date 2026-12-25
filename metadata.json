@@ -1,0 +1,6 @@
+{
+  "name": "নকশা — তাল ও ছন্দের খেলা",
+  "description": "An original geometric reflex and pattern arcade game with escalating levels, rising point multipliers, and handcrafted Bengali Alpona visuals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

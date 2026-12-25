@@ -1,0 +1,118 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Noksha Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+          else
+            npm install --legacy-peer-deps
+          fi
+
+      - name: Build web app (dist/)
+        run: npm run build
+
+      - name: Install Capacitor & prepare Android project
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+        run: |
+          npm install --no-save --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+          # Configure app name, dark background, and auto-incremented version
+          node -e '
+            const fs = require("fs");
+            const buildNum = Number(process.env.BUILD_NUM || 1);
+            const gradlePath = "android/app/build.gradle";
+            if (fs.existsSync(gradlePath)) {
+              let g = fs.readFileSync(gradlePath, "utf8");
+              g = g.replace(/versionCode\s+\d+/, "versionCode " + buildNum);
+              g = g.replace(/versionName\s+"[^"]+"/, "versionName \"1.0." + buildNum + "\"");
+              fs.writeFileSync(gradlePath, g);
+            }
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            if (fs.existsSync(manifestPath)) {
+              let m = fs.readFileSync(manifestPath, "utf8");
+              if (!m.includes("android:screenOrientation")) {
+                m = m.replace(
+                  /android:name="\.MainActivity"/,
+                  "android:name=\".MainActivity\"\n            android:screenOrientation=\"portrait\""
+                );
+              }
+              fs.writeFileSync(manifestPath, m);
+            }
+            const stylesPath = "android/app/src/main/res/values/styles.xml";
+            if (fs.existsSync(stylesPath)) {
+              let s = fs.readFileSync(stylesPath, "utf8");
+              if (!s.includes("android:windowBackground")) {
+                s = s.replace(
+                  /<\/style>/,
+                  "    <item name=\"android:windowBackground\">#09101c</item>\n    <item name=\"android:statusBarColor\">#09101c</item>\n    <item name=\"android:navigationBarColor\">#09101c</item>\n</style>"
+                );
+              }
+              fs.writeFileSync(stylesPath, s);
+            }
+          '
+
+      - name: Make Gradle wrapper executable & build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Copy APK with clean name
+        run: |
+          mkdir -p apk-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/noksha-game.apk
+          ls -lh apk-output/noksha-game.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noksha-android-apk
+          path: apk-output/noksha-game.apk
+          retention-days: 30
+
+      - name: Attach APK to GitHub Release (on tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apk-output/noksha-game.apk

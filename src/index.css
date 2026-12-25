@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Noto Serif Bengali", "Hind Siliguri", Georgia, serif;
+  --font-sans: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-lacquer-950: #09101c;
+  --color-lacquer-900: #0e1726;
+  --color-lacquer-800: #152338;
+  --color-lacquer-700: #1e314d;
+  --color-brass-300: #f6dc8d;
+  --color-brass-400: #f2c14e;
+  --color-brass-500: #d6a236;
+  --color-brass-600: #9f7520;
+  --color-jade-400: #2ec4b6;
+  --color-sapphire-400: #5b9bff;
+  --color-vermilion-400: #f05a5a;
+  --color-ivory-50: #f7f3e8;
+  --color-ivory-200: #d9d1c0;
+  --color-ivory-400: #9c988b;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #09101c;
+    color: #f7f3e8;
+    font-family: var(--font-sans);
+    touch-action: manipulation;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #f2c14e;
+    outline-offset: 2px;
+  }
+}
+
+.hud-text-shadow {
+  text-shadow: 0 2px 10px rgba(4, 8, 16, 0.85), 0 1px 2px rgba(4, 8, 16, 0.95);
+}
+
+.surface-panel {
+  background-color: rgba(16, 26, 43, 0.94);
+  border: 1px solid rgba(242, 193, 78, 0.28);
+  box-shadow: 0 20px 50px rgba(3, 7, 15, 0.65), inset 0 1px 0 rgba(255, 240, 184, 0.12);
+}
+
+.cta-brass {
+  background-color: #f2c14e;
+  color: #131b29;
+  border: 1px solid #f9e39e;
+  box-shadow: 0 6px 24px rgba(242, 193, 78, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta-brass:hover {
+  background-color: #f7cf6c;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(242, 193, 78, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.cta-brass:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-secondary-lacquer {
+  background-color: rgba(24, 38, 61, 0.88);
+  color: #f7f3e8;
+  border: 1px solid rgba(242, 193, 78, 0.26);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-secondary-lacquer:hover {
+  background-color: rgba(34, 52, 82, 0.96);
+  border-color: rgba(242, 193, 78, 0.5);
+}
+
+.btn-secondary-lacquer:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-enter {
+  animation: modalEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-enter {
+    animation: none;
+  }
+  .cta-brass,
+  .btn-secondary-lacquer {
+    transition: none;
+  }
+}
